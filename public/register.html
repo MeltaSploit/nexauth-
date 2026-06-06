@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Daftar — AuthApp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:       #0f0e11;
+      --surface:  #18171c;
+      --border:   rgba(255,255,255,0.08);
+      --border-h: rgba(255,255,255,0.18);
+      --text:     #f0eee8;
+      --muted:    #8a8793;
+      --accent:   #c8a96e;
+      --accent-d: #a88b52;
+      --danger:   #e06060;
+      --success:  #5fc98e;
+      --warn:     #e0a060;
+      --input-bg: #100f14;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem 1rem;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background: radial-gradient(ellipse 70% 50% at 80% 80%, rgba(200,169,110,0.05) 0%, transparent 60%),
+                  radial-gradient(ellipse 60% 50% at 10% 20%, rgba(100,120,200,0.04) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .card {
+      width: 100%; max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+    }
+    .logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.6rem;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+    }
+    .subtitle { font-size: 0.875rem; color: var(--muted); margin-bottom: 2rem; }
+    h2 { font-size: 1.35rem; font-weight: 500; letter-spacing: -0.02em; margin-bottom: 1.5rem; }
+
+    .field { margin-bottom: 1rem; }
+    label {
+      display: block; font-size: 0.8125rem; font-weight: 500;
+      color: var(--muted); margin-bottom: 0.4rem;
+      letter-spacing: 0.03em; text-transform: uppercase;
+    }
+    input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      color: var(--text);
+      font-family: inherit; font-size: 0.9375rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(200,169,110,0.12); }
+    input.error { border-color: var(--danger); }
+    input.valid { border-color: var(--success); }
+
+    .field-error { font-size: 0.78rem; color: var(--danger); margin-top: 0.35rem; display: none; }
+    .field-error.show { display: block; }
+
+    .alert { padding: 0.75rem 1rem; border-radius: 10px; font-size: 0.875rem; margin-bottom: 1.25rem; display: none; }
+    .alert.show { display: block; }
+    .alert.danger  { background: rgba(224,96,96,0.1);  border: 1px solid rgba(224,96,96,0.25);  color: var(--danger); }
+    .alert.success { background: rgba(95,201,142,0.1); border: 1px solid rgba(95,201,142,0.25); color: var(--success); }
+
+    .pw-strength { margin-top: 0.5rem; }
+    .pw-bar {
+      height: 3px; background: var(--border);
+      border-radius: 2px; overflow: hidden; margin-bottom: 0.3rem;
+    }
+    .pw-fill {
+      height: 100%; border-radius: 2px;
+      transition: width 0.3s, background 0.3s;
+      width: 0%;
+    }
+    .pw-label { font-size: 0.75rem; color: var(--muted); }
+
+    .btn {
+      width: 100%;
+      background: var(--accent); color: #1a1610;
+      border: none; border-radius: 10px;
+      padding: 0.825rem;
+      font-family: inherit; font-size: 0.9375rem; font-weight: 600;
+      cursor: pointer; transition: background 0.2s, transform 0.1s, opacity 0.2s;
+      margin-top: 0.5rem;
+    }
+    .btn:hover:not(:disabled) { background: var(--accent-d); }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .link-row { text-align: center; margin-top: 1.5rem; font-size: 0.875rem; color: var(--muted); }
+    .link-row a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    .link-row a:hover { text-decoration: underline; }
+
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(26,22,16,0.3);
+      border-top-color: #1a1610; border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      display: inline-block; vertical-align: -4px; margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .pw-wrap { position: relative; }
+    .pw-toggle {
+      position: absolute; right: 12px; top: 14px;
+      background: none; border: none;
+      color: var(--muted); cursor: pointer;
+      font-size: 1.1rem; padding: 4px;
+    }
+    .pw-toggle:hover { color: var(--text); }
+
+    .req-list {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4px 8px; margin-top: 0.5rem;
+    }
+    .req { font-size: 0.75rem; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+    .req.ok { color: var(--success); }
+    .req::before { content: '○'; font-size: 0.7rem; }
+    .req.ok::before { content: '✓'; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">AuthApp</div>
+  <p class="subtitle">Buat akun baru</p>
+  <h2>Daftar sekarang</h2>
+
+  <div class="alert danger" id="alertBox"></div>
+  <div class="alert success" id="successBox"></div>
+
+  <form id="registerForm" novalidate>
+    <div class="field">
+      <label for="full_name">Nama Lengkap</label>
+      <input type="text" id="full_name" name="full_name" placeholder="Budi Santoso" autocomplete="name"/>
+      <div class="field-error" id="fullNameErr"></div>
+    </div>
+
+    <div class="field">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" placeholder="budi_santoso" autocomplete="username"/>
+      <div class="field-error" id="usernameErr"></div>
+    </div>
+
+    <div class="field">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" placeholder="budi@email.com" autocomplete="email"/>
+      <div class="field-error" id="emailErr"></div>
+    </div>
+
+    <div class="field">
+      <label for="password">Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="password" name="password" placeholder="Min. 8 karakter" autocomplete="new-password"/>
+        <button type="button" class="pw-toggle" id="pwToggle1">👁</button>
+      </div>
+      <div class="pw-strength">
+        <div class="pw-bar"><div class="pw-fill" id="pwFill"></div></div>
+        <span class="pw-label" id="pwLabel">Masukkan password</span>
+      </div>
+      <div class="req-list" id="reqList">
+        <span class="req" id="r-len">Min. 8 karakter</span>
+        <span class="req" id="r-up">Huruf besar</span>
+        <span class="req" id="r-low">Huruf kecil</span>
+        <span class="req" id="r-num">Angka</span>
+      </div>
+      <div class="field-error" id="passwordErr"></div>
+    </div>
+
+    <div class="field">
+      <label for="confirm_password">Konfirmasi Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="confirm_password" name="confirm_password" placeholder="Ulangi password" autocomplete="new-password"/>
+        <button type="button" class="pw-toggle" id="pwToggle2">👁</button>
+      </div>
+      <div class="field-error" id="confirmErr"></div>
+    </div>
+
+    <button type="submit" class="btn" id="submitBtn">Buat Akun</button>
+  </form>
+
+  <p class="link-row">Sudah punya akun? <a href="/login">Masuk</a></p>
+</div>
+
+<script>
+  const form      = document.getElementById('registerForm');
+  const alertBox  = document.getElementById('alertBox');
+  const successBox = document.getElementById('successBox');
+  const pwInput   = document.getElementById('password');
+  const cfInput   = document.getElementById('confirm_password');
+  const pwFill    = document.getElementById('pwFill');
+  const pwLabel   = document.getElementById('pwLabel');
+
+  // Toggle password visibility
+  document.getElementById('pwToggle1').addEventListener('click', () => {
+    const show = pwInput.type === 'password';
+    pwInput.type = show ? 'text' : 'password';
+    document.getElementById('pwToggle1').textContent = show ? '🙈' : '👁';
+  });
+  document.getElementById('pwToggle2').addEventListener('click', () => {
+    const show = cfInput.type === 'password';
+    cfInput.type = show ? 'text' : 'password';
+    document.getElementById('pwToggle2').textContent = show ? '🙈' : '👁';
+  });
+
+  // Password strength checker
+  pwInput.addEventListener('input', () => {
+    const v = pwInput.value;
+    const checks = {
+      len:  v.length >= 8,
+      up:   /[A-Z]/.test(v),
+      low:  /[a-z]/.test(v),
+      num:  /\d/.test(v),
+    };
+    Object.entries(checks).forEach(([k, ok]) => {
+      document.getElementById('r-' + k)?.classList.toggle('ok', ok);
+    });
+    const score = Object.values(checks).filter(Boolean).length;
+    const colors = ['', '#e06060','#e0a060','#c8a96e','#5fc98e'];
+    const labels = ['','Sangat lemah','Lemah','Sedang','Kuat'];
+    pwFill.style.width  = (score * 25) + '%';
+    pwFill.style.background = colors[score] || '#333';
+    pwLabel.textContent = score > 0 ? labels[score] : 'Masukkan password';
+  });
+
+  function showError(id, msg) {
+    const el = document.getElementById(id);
+    const inputId = id.replace('Err','').replace('fullName','full_name').replace('confirm','confirm_password');
+    const input = document.getElementById(inputId);
+    el.textContent = msg; el.classList.add('show');
+    if (input) input.classList.add('error');
+  }
+  function clearErrors() {
+    ['fullNameErr','usernameErr','emailErr','passwordErr','confirmErr'].forEach(id => {
+      document.getElementById(id).classList.remove('show');
+    });
+    ['full_name','username','email','password','confirm_password'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('error','valid');
+    });
+    alertBox.classList.remove('show');
+    successBox.classList.remove('show');
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearErrors();
+
+    const full_name = document.getElementById('full_name').value.trim();
+    const username  = document.getElementById('username').value.trim();
+    const email     = document.getElementById('email').value.trim();
+    const password  = document.getElementById('password').value;
+    const confirm   = document.getElementById('confirm_password').value;
+    let valid = true;
+
+    if (full_name.length < 2) { showError('fullNameErr', 'Nama lengkap minimal 2 karakter.'); valid = false; }
+    if (username.length < 3)  { showError('usernameErr', 'Username minimal 3 karakter.'); valid = false; }
+    if (!/^[a-zA-Z0-9_]+$/.test(username)) { showError('usernameErr', 'Username hanya boleh huruf, angka, dan underscore.'); valid = false; }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('emailErr', 'Format email tidak valid.'); valid = false; }
+    if (password.length < 8) { showError('passwordErr', 'Password minimal 8 karakter.'); valid = false; }
+    if (password !== confirm)  { showError('confirmErr', 'Password tidak cocok.'); valid = false; }
+    if (!valid) return;
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Membuat akun...';
+
+    try {
+      const res  = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ full_name, username, email, password }),
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        successBox.textContent = '✓ ' + data.message + ' Mengalihkan ke dashboard...';
+        successBox.classList.add('show');
+        setTimeout(() => (location.href = '/dashboard'), 1000);
+      } else {
+        const msg = data.errors?.[0]?.msg || data.message || 'Gagal mendaftar.';
+        alertBox.textContent = msg;
+        alertBox.classList.add('show');
+        btn.disabled = false;
+        btn.textContent = 'Buat Akun';
+      }
+    } catch {
+      alertBox.textContent = 'Tidak dapat terhubung ke server.';
+      alertBox.classList.add('show');
+      btn.disabled = false;
+      btn.textContent = 'Buat Akun';
+    }
+  });
+</script>
+</body>
+</html>

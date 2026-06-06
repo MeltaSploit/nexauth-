@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Masuk — AuthApp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0f0e11;
+      --surface:  #18171c;
+      --border:   rgba(255,255,255,0.08);
+      --border-h: rgba(255,255,255,0.18);
+      --text:     #f0eee8;
+      --muted:    #8a8793;
+      --accent:   #c8a96e;
+      --accent-d: #a88b52;
+      --danger:   #e06060;
+      --success:  #5fc98e;
+      --input-bg: #100f14;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 20% 80%, rgba(200,169,110,0.06) 0%, transparent 60%),
+                  radial-gradient(ellipse 60% 50% at 80% 10%, rgba(120,100,200,0.05) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .card {
+      width: 100%; max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+      position: relative;
+    }
+
+    .logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.6rem;
+      color: var(--accent);
+      margin-bottom: 0.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+    }
+
+    .field { margin-bottom: 1.1rem; }
+
+    label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    input {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9375rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(200,169,110,0.12);
+    }
+    input.error { border-color: var(--danger); }
+
+    .field-error {
+      font-size: 0.78rem;
+      color: var(--danger);
+      margin-top: 0.35rem;
+      display: none;
+    }
+    .field-error.show { display: block; }
+
+    .alert {
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      margin-bottom: 1.25rem;
+      display: none;
+    }
+    .alert.show { display: block; }
+    .alert.danger  { background: rgba(224,96,96,0.1);  border: 1px solid rgba(224,96,96,0.25);  color: var(--danger); }
+    .alert.success { background: rgba(95,201,142,0.1); border: 1px solid rgba(95,201,142,0.25); color: var(--success); }
+
+    .btn {
+      width: 100%;
+      background: var(--accent);
+      color: #1a1610;
+      border: none;
+      border-radius: 10px;
+      padding: 0.825rem;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s, opacity 0.2s;
+      margin-top: 0.5rem;
+    }
+    .btn:hover:not(:disabled) { background: var(--accent-d); }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .link-row {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    .link-row a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .link-row a:hover { text-decoration: underline; }
+
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(26,22,16,0.3);
+      border-top-color: #1a1610;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      display: inline-block;
+      vertical-align: -4px;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .pw-wrap { position: relative; }
+    .pw-toggle {
+      position: absolute; right: 12px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none;
+      color: var(--muted); cursor: pointer;
+      font-size: 1.1rem; line-height: 1;
+      padding: 4px;
+    }
+    .pw-toggle:hover { color: var(--text); }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">AuthApp</div>
+  <p class="subtitle">Sistem autentikasi dengan PostgreSQL</p>
+
+  <h2>Masuk ke akun Anda</h2>
+
+  <div class="alert danger" id="alertBox"></div>
+  <div class="alert success" id="successBox"></div>
+
+  <form id="loginForm" novalidate>
+    <div class="field">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" placeholder="nama@email.com" autocomplete="email"/>
+      <div class="field-error" id="emailErr"></div>
+    </div>
+
+    <div class="field">
+      <label for="password">Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password"/>
+        <button type="button" class="pw-toggle" id="pwToggle" aria-label="Tampilkan password">👁</button>
+      </div>
+      <div class="field-error" id="passwordErr"></div>
+    </div>
+
+    <button type="submit" class="btn" id="submitBtn">Masuk</button>
+  </form>
+
+  <p class="link-row">Belum punya akun? <a href="/register">Daftar sekarang</a></p>
+</div>
+
+<script>
+  const form       = document.getElementById('loginForm');
+  const submitBtn  = document.getElementById('submitBtn');
+  const alertBox   = document.getElementById('alertBox');
+  const successBox = document.getElementById('successBox');
+  const pwToggle   = document.getElementById('pwToggle');
+  const pwInput    = document.getElementById('password');
+
+  pwToggle.addEventListener('click', () => {
+    const show = pwInput.type === 'password';
+    pwInput.type = show ? 'text' : 'password';
+    pwToggle.textContent = show ? '🙈' : '👁';
+  });
+
+  // Check URL params
+  const params = new URLSearchParams(location.search);
+  if (params.get('registered') === '1') {
+    successBox.textContent = '✓ Registrasi berhasil! Silakan masuk.';
+    successBox.classList.add('show');
+  }
+  if (params.get('error') === 'session_expired') {
+    alertBox.textContent = 'Sesi Anda sudah habis. Silakan masuk kembali.';
+    alertBox.classList.add('show');
+  }
+
+  function showError(id, msg) {
+    const el = document.getElementById(id);
+    const input = document.getElementById(id.replace('Err',''));
+    el.textContent = msg;
+    el.classList.add('show');
+    if (input) input.classList.add('error');
+  }
+
+  function clearErrors() {
+    ['emailErr','passwordErr'].forEach(id => {
+      document.getElementById(id).classList.remove('show');
+    });
+    ['email','password'].forEach(id => {
+      document.getElementById(id).classList.remove('error');
+    });
+    alertBox.classList.remove('show');
+    successBox.classList.remove('show');
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearErrors();
+
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    let valid = true;
+
+    if (!email) { showError('emailErr', 'Email wajib diisi.'); valid = false; }
+    if (!password) { showError('passwordErr', 'Password wajib diisi.'); valid = false; }
+    if (!valid) return;
+
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner"></span>Memproses...';
+
+    try {
+      const res  = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        successBox.textContent = '✓ ' + data.message + ' Mengalihkan...';
+        successBox.classList.add('show');
+        setTimeout(() => (location.href = '/dashboard'), 800);
+      } else {
+        const msg = data.errors?.[0]?.msg || data.message || 'Gagal masuk.';
+        alertBox.textContent = msg;
+        alertBox.classList.add('show');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Masuk';
+      }
+    } catch {
+      alertBox.textContent = 'Tidak dapat terhubung ke server.';
+      alertBox.classList.add('show');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Masuk';
+    }
+  });
+</script>
+</body>
+</html>

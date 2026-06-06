@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — AuthApp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:      #0f0e11;
+      --surface: #18171c;
+      --surface2:#1f1e24;
+      --border:  rgba(255,255,255,0.08);
+      --text:    #f0eee8;
+      --muted:   #8a8793;
+      --accent:  #c8a96e;
+      --success: #5fc98e;
+      --danger:  #e06060;
+    }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background: radial-gradient(ellipse 80% 50% at 10% 0%, rgba(200,169,110,0.05) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    /* ── Nav ── */
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.25rem 2rem;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(15,14,17,0.85);
+    }
+    .nav-logo { font-family: 'DM Serif Display', serif; font-size: 1.35rem; color: var(--accent); }
+    .nav-right { display: flex; align-items: center; gap: 1rem; }
+    .nav-user { font-size: 0.875rem; color: var(--muted); }
+    .nav-user span { color: var(--text); font-weight: 500; }
+
+    .btn-logout {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      color: var(--muted);
+      font-family: inherit; font-size: 0.875rem;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .btn-logout:hover { border-color: var(--danger); color: var(--danger); }
+
+    /* ── Main ── */
+    main { max-width: 900px; margin: 0 auto; padding: 3rem 2rem; }
+
+    .welcome {
+      margin-bottom: 2.5rem;
+    }
+    .welcome-tag {
+      display: inline-block;
+      background: rgba(200,169,110,0.12);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.75rem;
+      border-radius: 100px;
+      border: 1px solid rgba(200,169,110,0.2);
+      margin-bottom: 0.75rem;
+    }
+    .welcome h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 400;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.5rem;
+      line-height: 1.2;
+    }
+    .welcome h1 em { color: var(--accent); font-style: italic; }
+    .welcome p { color: var(--muted); font-size: 1rem; }
+
+    /* ── Cards Grid ── */
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.25rem 1.5rem;
+    }
+    .card-label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.6rem; }
+    .card-value { font-size: 1.1rem; font-weight: 500; color: var(--text); word-break: break-all; }
+    .card-value.accent { color: var(--accent); }
+
+    /* ── Profile Box ── */
+    .profile-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      display: flex; align-items: center; gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .avatar {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: rgba(200,169,110,0.15);
+      border: 2px solid rgba(200,169,110,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem; color: var(--accent);
+      flex-shrink: 0;
+    }
+    .profile-info h3 { font-size: 1.1rem; font-weight: 500; margin-bottom: 0.2rem; }
+    .profile-info p  { font-size: 0.875rem; color: var(--muted); }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(95,201,142,0.1);
+      border: 1px solid rgba(95,201,142,0.2);
+      color: var(--success);
+      font-size: 0.75rem; font-weight: 600;
+      padding: 0.2rem 0.6rem; border-radius: 100px;
+      margin-top: 0.4rem;
+    }
+    .badge::before { content: '●'; font-size: 0.5rem; }
+
+    /* ── Info Box ── */
+    .info-box {
+      background: rgba(200,169,110,0.05);
+      border: 1px solid rgba(200,169,110,0.15);
+      border-radius: 14px;
+      padding: 1.25rem 1.5rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .info-box strong { color: var(--text); }
+
+    /* ── Loading ── */
+    .loading {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; min-height: 60vh; gap: 1rem;
+    }
+    .ring {
+      width: 40px; height: 40px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading p { color: var(--muted); font-size: 0.9rem; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 600px) {
+      nav { padding: 1rem; }
+      main { padding: 2rem 1rem; }
+      .profile-box { flex-direction: column; text-align: center; }
+      .nav-user { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">AuthApp</div>
+  <div class="nav-right">
+    <div class="nav-user">Halo, <span id="navUsername">...</span></div>
+    <button class="btn-logout" id="logoutBtn">Keluar</button>
+  </div>
+</nav>
+
+<main>
+  <div class="loading" id="loadingState">
+    <div class="ring"></div>
+    <p>Memuat data...</p>
+  </div>
+
+  <div id="content" class="hidden">
+    <div class="welcome">
+      <div class="welcome-tag">✓ Login berhasil</div>
+      <h1>Selamat datang, <em id="welcomeName">...</em></h1>
+      <p>Anda berhasil masuk ke sistem. Berikut informasi akun Anda.</p>
+    </div>
+
+    <div class="profile-box">
+      <div class="avatar" id="avatarCircle">?</div>
+      <div class="profile-info">
+        <h3 id="profileName">...</h3>
+        <p id="profileEmail">...</p>
+        <div class="badge">Aktif</div>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-label">Username</div>
+        <div class="card-value accent" id="infoUsername">...</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Member Sejak</div>
+        <div class="card-value" id="infoCreated">...</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Login Terakhir</div>
+        <div class="card-value" id="infoLastLogin">...</div>
+      </div>
+      <div class="card">
+        <div class="card-label">ID Pengguna</div>
+        <div class="card-value" id="infoId">...</div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <strong>💡 Catatan pengembang:</strong> Ini adalah halaman dashboard yang dilindungi autentikasi.
+      Akses hanya diizinkan setelah login berhasil menggunakan JWT token yang tersimpan di
+      <strong>HttpOnly Cookie</strong>. Token akan kadaluarsa dalam <strong>7 hari</strong>.
+      Password disimpan menggunakan <strong>bcrypt (cost factor 12)</strong>.
+    </div>
+  </div>
+</main>
+
+<script>
+  function formatDate(str) {
+    if (!str) return '—';
+    return new Date(str).toLocaleString('id-ID', {
+      day: '2-digit', month: 'long', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  function initials(name) {
+    return (name || '??').split(' ').slice(0,2).map(w => w[0]).join('').toUpperCase();
+  }
+
+  async function loadUser() {
+    try {
+      const res  = await fetch('/api/me');
+      const data = await res.json();
+
+      if (!data.success) {
+        location.href = '/login?error=session_expired';
+        return;
+      }
+
+      const u = data.user;
+      document.getElementById('navUsername').textContent    = u.username;
+      document.getElementById('welcomeName').textContent    = u.full_name || u.username;
+      document.getElementById('profileName').textContent    = u.full_name || u.username;
+      document.getElementById('profileEmail').textContent   = u.email;
+      document.getElementById('avatarCircle').textContent   = initials(u.full_name || u.username);
+      document.getElementById('infoUsername').textContent   = '@' + u.username;
+      document.getElementById('infoCreated').textContent    = formatDate(u.created_at);
+      document.getElementById('infoLastLogin').textContent  = formatDate(u.last_login);
+      document.getElementById('infoId').textContent         = '#' + String(u.id).padStart(6,'0');
+
+      document.getElementById('loadingState').classList.add('hidden');
+      document.getElementById('content').classList.remove('hidden');
+    } catch {
+      location.href = '/login';
+    }
+  }
+
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    await fetch('/api/logout', { method: 'POST' });
+    location.href = '/login';
+  });
+
+  loadUser();
+</script>
+</body>
+</html>
